@@ -11,6 +11,17 @@
       },
       "appStoreID": "6829097719",
       "iconURL": "https://nguyentri2010.github.io/apps/luniremind.png"
+    },
+    {
+      "id": "nhacoviec",
+      "bundleID": "nguyentri2010.NhaCoViec",
+      "name": "Nhà Có Việc",
+      "tagline": {
+        "vi": "Quản lý việc hiếu hỷ: ngân sách, khách mời, sổ mừng.",
+        "en": "Plan family events: budget, guest list and gift ledger."
+      },
+      "appStoreID": "6835843094",
+      "iconURL": null
     }
   ]
 }
