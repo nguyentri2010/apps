@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="LuniRemind: ngày cần nhớ từ người nhà">
+<meta property="og:description" content="Xem các ngày âm lịch và thêm vào LuniRemind.">
+<title>LuniRemind — Ngày cần nhớ / Dates to remember</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --fg: #222; --muted: #666; --card: #f2f2f7; --accent: #0066cc; --on-accent: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111; --fg: #eee; --muted: #aaa; --card: #1f1f22; --accent: #4da3ff; --on-accent: #000; } }
+  body { font-family: -apple-system, system-ui, sans-serif; line-height: 1.5; max-width: 32rem; margin: 0 auto; padding: 1rem; background: var(--bg); color: var(--fg); }
+  h1 { font-size: 1.4rem; margin: .5rem 0; }
+  ul { list-style: none; padding: 0; margin: 1rem 0; background: var(--card); border-radius: 12px; }
+  li { padding: .75rem 1rem; overflow-wrap: anywhere; }
+  li + li { border-top: 1px solid rgba(128,128,128,.3); }
+  li strong { display: block; }
+  li span, .muted { color: var(--muted); font-size: .92rem; }
+  .button { display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin: .6rem 0; padding: .75rem 1rem; border: 1px solid var(--accent); border-radius: 12px; font: inherit; font-weight: 600; text-align: center; text-decoration: none; background: transparent; color: var(--accent); cursor: pointer; }
+  .primary { background: var(--accent); color: var(--on-accent); }
+  .lang { float: right; border: 0; background: transparent; color: var(--accent); font: inherit; min-height: 44px; cursor: pointer; }
+  textarea { box-sizing: border-box; width: 100%; height: 6rem; font: .8rem ui-monospace, monospace; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<button type="button" class="lang" id="lang"></button>
+<div style="clear: both"></div>
+<h1 id="title">LuniRemind</h1>
+<p id="intro"></p>
+<ul id="list" hidden></ul>
+<p class="muted" id="notes" hidden></p>
+<a class="button primary" id="open" hidden></a>
+<a class="button" id="store" href="https://apps.apple.com/app/id6829097719" rel="noreferrer"></a>
+<button type="button" class="button" id="copy" hidden></button>
+<textarea id="manual" readonly hidden></textarea>
+<p class="muted" id="status" role="status"></p>
+<p class="muted" id="help" hidden></p>
+<p class="muted" id="privacy"></p>
+<noscript><p>Trang này cần bật JavaScript để đọc các ngày. / Please enable JavaScript to read the dates.</p></noscript>
+
+<script>
+"use strict";
+// Dữ liệu nằm sau dấu # nên không gửi lên máy chủ. Coi là KHÔNG TIN CẬY: sai chỗ nào thì từ chối cả gói,
+// chỉ hiện bằng textContent. Giới hạn giống FamilyShareCodec trong app (app vẫn kiểm lại, kể cả ngày có thật).
+var MAX_ITEMS = 50, MAX_TITLE = 200, MAX_NOTES = 500, MAX_PAYLOAD = 160000;
+
+var TEXT = {
+  vi: {
+    other: "English",
+    title: "Ngày cần nhớ từ người nhà",
+    intro: "Mở trong LuniRemind để xem trước rồi mới thêm vào máy bạn.",
+    emptyTitle: "LuniRemind",
+    empty: "Không có ngày nào trong liên kết này. Hãy bấm đúng liên kết người nhà gửi.",
+    damaged: "Liên kết bị thiếu hoặc không đúng nên chưa đọc được. Hãy nhờ người nhà gửi lại.",
+    newer: "Liên kết này tạo từ phiên bản LuniRemind mới hơn. Hãy cập nhật ứng dụng rồi sao chép, dán trong app.",
+    lunar: " âm lịch", leap: " nhuận âm lịch",
+    notes: "Có ghi chú kèm theo. Xem trong app.",
+    open: "Mở trong LuniRemind",
+    store: "Tải trên App Store",
+    copy: "Sao chép",
+    copied: "Đã sao chép. Mở LuniRemind, vào Gửi ngày giỗ cho cả nhà rồi bấm Dán.",
+    manual: "Chưa sao chép được. Hãy giữ vào ô trên, chọn tất cả rồi sao chép.",
+    help: "Bấm mở mà không có gì xảy ra? Hãy mở trang này bằng Safari. Hoặc bấm Sao chép, mở LuniRemind (bản 1.5 trở lên), vào Gửi ngày giỗ cho cả nhà rồi bấm Dán.",
+    privacy: "Trang này đọc các ngày ngay trên máy bạn. Không lưu, không đo lường, không gửi đi đâu."
+  },
+  en: {
+    other: "Tiếng Việt",
+    title: "Dates to remember from your family",
+    intro: "Open in LuniRemind to preview them before adding to your phone.",
+    emptyTitle: "LuniRemind",
+    empty: "There are no dates in this link. Please tap the link your family sent you.",
+    damaged: "This link is incomplete or incorrect, so it can't be read. Ask your family to send it again.",
+    newer: "This link was made by a newer version of LuniRemind. Update the app, then copy and paste it in the app.",
+    lunar: " (lunar)", leap: " (lunar leap month)",
+    notes: "Notes are included. See them in the app.",
+    open: "Open in LuniRemind",
+    store: "Download on the App Store",
+    copy: "Copy",
+    copied: "Copied. Open LuniRemind, go to Share Giỗ with family and tap Paste.",
+    manual: "Couldn't copy. Touch and hold the box above, select all, then copy.",
+    help: "Nothing happens when you tap Open? Open this page in Safari. Or tap Copy, open LuniRemind (1.5 or later), go to Share Giỗ with family and tap Paste.",
+    privacy: "This page reads the dates on your device. Nothing is stored, tracked or sent anywhere."
+  }
+};
+
+function graphemes(value) {
+  if (window.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(value), function (s) { return s.segment; });
+  return Array.from(value);
+}
+
+function clean(value, keepNewlines, limit) {
+  var result = "";
+  for (var ch of value) {
+    var c = ch.codePointAt(0);
+    if (c === 0x0A && keepNewlines) result += ch;
+    else if (c === 0x200E || c === 0x200F || c === 0x061C || (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069)) continue;
+    else if (c <= 0x1F || (c >= 0x7F && c <= 0x9F) || c === 0x2028 || c === 0x2029) result += " ";
+    else result += ch;
+  }
+  return graphemes(result.trim()).slice(0, limit).join("").trim();
+}
+
+function whole(n, low, high) { return Number.isInteger(n) && n >= low && n <= high; }
+function missing(v) { return v === undefined || v === null; }
+
+// Trả về { state: "ok" | "empty" | "damaged" | "newer", code, items }.
+function read(hash) {
+  if (!hash || hash === "#") return { state: "empty" };
+  var found = /^#d=([A-Za-z0-9_-]+)/.exec(hash);
+  if (!found || found[1].length > MAX_PAYLOAD) return { state: "damaged" };
+  var code = found[1], payload;
+  try {
+    var binary = atob(code.replace(/-/g, "+").replace(/_/g, "/") + "===".slice(0, (4 - code.length % 4) % 4));
+    var bytes = Uint8Array.from(binary, function (c) { return c.charCodeAt(0); });
+    payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch (e) { return { state: "damaged" }; }
+  if (!payload || !Number.isInteger(payload.v)) return { state: "damaged" };
+  if (payload.v > 1) return { state: "newer", code: code };
+  var entries = payload.i;
+  if (payload.v !== 1 || !Array.isArray(entries) || entries.length < 1 || entries.length > MAX_ITEMS) return { state: "damaged" };
+  var items = [], seen = new Set();
+  for (var e of entries) {
+    if (!e || typeof e.t !== "string" || !whole(e.m, 1, 12) || !whole(e.d, 1, 30)) return { state: "damaged" };
+    if (!(missing(e.l) || e.l === 0 || e.l === 1) || !(missing(e.y) || e.y === "s") || !(missing(e.x) || e.x === "s")) return { state: "damaged" };
+    var notes = missing(e.n) ? "" : e.n;
+    if (typeof notes !== "string" || graphemes(notes).length > MAX_NOTES || graphemes(e.t).length > MAX_TITLE) return { state: "damaged" };
+    var title = clean(e.t, false, MAX_TITLE);
+    if (!title) return { state: "damaged" };
+    var item = { title: title, month: e.m, day: e.d, leap: e.l === 1, notes: clean(notes, true, MAX_NOTES) };
+    var key = JSON.stringify([item, e.y || "", e.x || ""]);
+    if (!seen.has(key)) { seen.add(key); items.push(item); }
+  }
+  return { state: "ok", code: code, items: items };
+}
+
+var language = "vi";
+
+function el(id) { return document.getElementById(id); }
+
+function render() {
+  var t = TEXT[language], data = read(location.hash), ok = data.state === "ok";
+  // Liên kết mở app chỉ dựng từ mã đã kiểm (chỉ gồm chữ, số, "-", "_").
+  var appLink = data.code ? "luniremind://share?d=" + data.code : "";
+  document.documentElement.lang = language;
+  el("lang").textContent = t.other;
+  el("title").textContent = ok ? t.title : t.emptyTitle;
+  el("intro").textContent = ok ? t.intro : t[data.state];
+  var list = el("list");
+  list.textContent = "";
+  list.hidden = !ok;
+  (ok ? data.items : []).forEach(function (item) {
+    var row = document.createElement("li"), name = document.createElement("strong"), date = document.createElement("span");
+    name.textContent = item.title;
+    date.textContent = item.day + "/" + item.month + (item.leap ? t.leap : t.lunar);
+    row.append(name, date);
+    list.append(row);
+  });
+  el("notes").textContent = t.notes;
+  el("notes").hidden = !(ok && data.items.some(function (i) { return i.notes; }));
+  el("open").textContent = t.open;
+  el("open").hidden = !ok;
+  if (ok) el("open").setAttribute("href", appLink); else el("open").removeAttribute("href");
+  el("store").textContent = t.store;
+  el("copy").textContent = t.copy;
+  el("copy").hidden = !appLink;
+  el("copy").onclick = function () { copy(appLink); };
+  el("manual").hidden = true;
+  el("status").textContent = "";
+  el("help").textContent = t.help;
+  el("help").hidden = !ok;
+  el("privacy").textContent = t.privacy;
+}
+
+function copy(text) {
+  var box = el("manual");
+  function done() { box.hidden = true; el("status").textContent = TEXT[language].copied; }
+  function fallback() {
+    box.value = text;
+    box.hidden = false;
+    box.select();
+    box.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    if (ok) done(); else el("status").textContent = TEXT[language].manual;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
+el("lang").onclick = function () { language = language === "vi" ? "en" : "vi"; render(); };
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
