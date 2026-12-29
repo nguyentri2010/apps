@@ -3,7 +3,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/bcBxQ/RtD8+jOKmNGsxtqwCwP5jT5Uhap4BoWkLekI='; style-src 'sha256-DypJGOQV41zbCZvMKcgyBOdaI7UmwGwKBoJV3XDOjK4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aK7kNoQmAveynWCNF1leLS5Yh40SmoadaVQyiPBk+ng='; style-src 'sha256-v7H++gK8Qh/S1uq2Y4tTdOgM2bx4jAjYYt1K8Lrw7HY='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -51,6 +51,9 @@ button:active{opacity:.65}
 .hero{display:block;font-size:min(2.3rem,13vw);line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}
 .note{border-radius:18px;padding:13px 16px}.note.ok{background:var(--okf);color:var(--ok)}.note.warn{background:var(--warnf);color:var(--warn)}
 .qr{display:block;width:min(100%,280px);height:auto;margin:0 auto;border-radius:14px;background:#fff;image-rendering:pixelated;-webkit-touch-callout:default}
+.shot{padding:14px 16px;text-align:center;display:grid;gap:4px;justify-items:center}
+
+.shot .qr{width:min(100%,300px,46vh);margin:4px auto}.shot>*,.shot .caption{font-size:min(.88rem,2.6vh)}.shot>b,.shot .caption{font-size:min(1rem,2.8vh)}.shot .hero{font-size:min(1.8rem,11vw,5.6vh)}
 .message{background:var(--fill);border-radius:14px;padding:12px 14px}
 .chip{display:inline-block;margin:4px 0 2px;border-radius:9px;padding:3px 9px;font-size:.82rem;font-weight:600;background:var(--fill)}
 .chip.done,.chip.free{background:var(--okf);color:var(--ok)}.chip.back{background:var(--warnf);color:var(--warn)}
@@ -83,6 +86,7 @@ const dates_ts_1 = need("src/i18n/dates.ts");
 const describe_ts_1 = need("src/i18n/describe.ts");
 const page_ts_1 = need("src/i18n/page.ts");
 const strings_ts_1 = need("src/i18n/strings.ts");
+const zalo_ts_1 = need("web/src/zalo.ts");
 function el(tag, className, ...children) {
     const x = document.createElement(tag);
     if (className)
@@ -101,6 +105,7 @@ function button(className, text, onClick) {
 let lang = ((_a = navigator.languages) !== null && _a !== void 0 ? _a : [navigator.language]).some((x) => /^vi/i.test(x)) ? 'vi' : 'en';
 let opened = (0, link_ts_1.decodeBill)(location.hash);
 let viewer = null;
+const inZalo = (0, zalo_ts_1.isZalo)(navigator.userAgent);
 const root = document.getElementById('app');
 function draw(focus = true) {
     var _a;
@@ -197,8 +202,13 @@ function shareView(b, p) {
         const name = b.names[hub];
         const shop = x.paid ? t.paidShop((0, money_ts_1.formatMoney)(x.paid), (0, money_ts_1.formatMoney)(x.share)) : '';
         if (x.state === 'owes') {
-            hero(t.youPay(name), x.due, x.got ? t.alreadyPaid((0, money_ts_1.formatMoney)(x.got)) : shop);
-            out.push(...payPart(b, p, x, hub));
+            const sub = x.got ? t.alreadyPaid((0, money_ts_1.formatMoney)(x.got)) : shop;
+            const shot = inZalo && !!b.account;
+            if (shot)
+                out.push(shotCard(b, p, x, name, sub), el('p', 'small soft', t.openOutside));
+            else
+                hero(t.youPay(name), x.due, sub);
+            out.push(...payPart(b, p, x, hub, shot));
         }
         else if (x.state === 'back') {
             hero(t.youGet(name), -x.due, x.got ? t.overPaid((0, money_ts_1.formatMoney)(x.got)) : shop);
@@ -212,17 +222,29 @@ function shareView(b, p) {
     out.push(...details(b, p), ...tableList(b, p, all, hub), ...ending());
     return out;
 }
-function payPart(b, p, x, hub) {
+function qrImage(b, p, x) {
+    const a = b.account;
+    const img = el('img', 'qr');
+    img.src = pngUrl((0, qr_ts_1.qrPng)((0, vietqr_ts_1.vietQr)(a, x.due, noteOf(b, p))));
+    img.alt = strings_ts_1.STRINGS[lang].qrLabel((0, money_ts_1.formatMoney)(x.due), a.holder);
+    return img;
+}
+const noteOf = (b, p) => (0, vietqr_ts_1.transferNote)(b.names[p], titleOf(b));
+function shotCard(b, p, x, name, sub) {
+    const t = page_ts_1.PAGE[lang];
+    const a = b.account;
+    const h = heading('');
+    h.append(el('span', 'caption', t.youPay(name)), el('span', 'hero', (0, money_ts_1.formatMoney)(x.due)));
+    return el('div', 'card shot wrap', el('p', 'small strong', t.takeShot), h, !!sub && el('p', 'tiny', sub), qrImage(b, p, x), el('b', '', a.holder), el('div', 'small', `${(0, banks_ts_1.bankName)(a.bank)}, ${a.number}`), el('div', 'small', `${strings_ts_1.STRINGS[lang].note}: ${noteOf(b, p)}`));
+}
+function payPart(b, p, x, hub, shot) {
     const t = page_ts_1.PAGE[lang];
     const s = strings_ts_1.STRINGS[lang];
     const name = b.names[hub];
     const a = b.account;
     const out = [];
     if (a) {
-        const text = (0, vietqr_ts_1.transferNote)(b.names[p], titleOf(b));
-        const img = el('img', 'qr');
-        img.src = pngUrl((0, qr_ts_1.qrPng)((0, vietqr_ts_1.vietQr)(a, x.due, text)));
-        img.alt = s.qrLabel((0, money_ts_1.formatMoney)(x.due), a.holder);
+        const text = noteOf(b, p);
         const rows = el('div', 'card');
         const add = (title, value, raw = value) => {
             const copy = button('text', s.copy, (btn) => void copyInto(btn, raw));
@@ -233,7 +255,10 @@ function payPart(b, p, x, hub) {
         add(s.accountNumber, a.number);
         add(s.amount, (0, money_ts_1.formatMoney)(x.due), String(x.due));
         add(s.note, text);
-        out.push(label(t.payNow), el('div', 'card pad', img, el('p', 'small', t.saveQr), el('p', 'small strong', t.checkName(a.holder))), rows);
+        if (shot)
+            out.push(el('p', 'small strong', t.checkName(a.holder)), label(t.orCopy), rows);
+        else
+            out.push(label(t.payNow), el('div', 'card pad', qrImage(b, p, x), el('p', 'small', t.saveQr), el('p', 'small strong', t.checkName(a.holder))), rows);
     }
     else
         out.push(note('warn', t.noAccountTitle(name), t.noAccountText(name)));
@@ -6101,7 +6126,10 @@ const vi = {
     gaveTitle: (hub) => `${hub} đã chuyển lại cho bạn`,
     gaveText: 'Bạn xem tài khoản của mình để chắc tiền đã vào nhé.',
     payNow: 'Trả ngay trên điện thoại này',
-    saveQr: 'Nhấn giữ mã QR để lưu ảnh, rồi mở app ngân hàng và chọn quét mã từ ảnh. Hoặc chép từng dòng ở dưới.',
+    saveQr: 'Nhấn giữ mã QR để lưu ảnh, rồi mở app ngân hàng và chọn quét mã từ ảnh. Không lưu được thì chụp màn hình, hoặc chép từng dòng ở dưới.',
+    takeShot: 'Chụp màn hình, rồi vào app ngân hàng chọn ảnh từ thư viện.',
+    openOutside: 'Muốn lưu riêng ảnh mã QR thì mở trang này bằng trình duyệt của máy, thường nằm trong nút ba chấm của Zalo.',
+    orCopy: 'Hoặc chép từng dòng',
     checkName: (holder) => `App ngân hàng phải hiện đúng tên ${holder} thì hãy chuyển.`,
     noAccountTitle: (hub) => `Chưa có tài khoản của ${hub}`,
     noAccountText: (hub) => `Vì vậy chưa có mã QR. Bạn hỏi ${hub} số tài khoản nhé.`,
@@ -6151,7 +6179,10 @@ const en = {
     gaveTitle: (hub) => `${hub} has sent your money back`,
     gaveText: 'Check your account to be sure it arrived.',
     payNow: 'Pay from this phone',
-    saveQr: 'Press and hold the QR code to save it, then open your bank app and scan from photos. Or copy each line below.',
+    saveQr: 'Press and hold the QR code to save it, then open your bank app and scan from photos. If it will not save, take a screenshot, or copy each line below.',
+    takeShot: 'Take a screenshot, then pick it from your photos in your bank app.',
+    openOutside: 'To save only the QR image, open this page in your phone browser, usually under the three dots in Zalo.',
+    orCopy: 'Or copy each line',
     checkName: (holder) => `Only pay if your bank app shows the name ${holder}.`,
     noAccountTitle: (hub) => `No account yet for ${hub}`,
     noAccountText: (hub) => `So there is no QR code. Ask ${hub} for the account number.`,
@@ -6182,6 +6213,12 @@ const en = {
     newerText: 'Reload the page. If that does not help, ask the sender for the link again.',
 };
 exports.PAGE = { vi, en };
+},
+"web/src/zalo.ts"(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.isZalo = void 0;
+const isZalo = (userAgent) => /zalo/i.test(userAgent !== null && userAgent !== void 0 ? userAgent : '');
+exports.isZalo = isZalo;
 }};const made={};const need=(p)=>{if(!made[p]){made[p]={};all[p](made[p])}return made[p]};need("web/src/main.ts")})()</script>
 </body>
 </html>
