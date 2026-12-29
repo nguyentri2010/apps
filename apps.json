@@ -33,6 +33,17 @@
       },
       "appStoreID": "6849800307",
       "iconURL": "https://nguyentri2010.github.io/apps/advisorbook.png"
+    },
+    {
+      "id": "nangcu",
+      "bundleID": "nguyentri2010.NangCu",
+      "name": "Nắng Cũ",
+      "tagline": {
+        "vi": "Ảnh Sài Gòn xưa, khung Tết.",
+        "en": "Old Saigon looks and Tết frames."
+      },
+      "appStoreID": "6850750986",
+      "iconURL": "https://nguyentri2010.github.io/apps/nangcu.png"
     }
   ]
 }
