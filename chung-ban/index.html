@@ -3,7 +3,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bcorrq7rAbZ+PWzW4sXdlw7hF+5i0ZcBkIOsxTsVJnw='; style-src 'sha256-v7H++gK8Qh/S1uq2Y4tTdOgM2bx4jAjYYt1K8Lrw7HY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rRYYuKD9JWsObYvpOYQuL2meJtG84ygDyuu0h6757u0='; style-src 'sha256-2+0bkfoFT6siw07GGPEkena5gnvo431+CvcZPmNHvpQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -67,7 +67,15 @@ button:active{opacity:.65}
 .middle{min-height:60vh;display:grid;align-content:center;gap:10px}
 .offscreen{position:fixed;top:0;left:-9999px;font-size:16px}
 #live{position:fixed;left:-9999px}
-#live.show{left:16px;right:16px;bottom:24px;background:var(--text);color:var(--bg);border-radius:16px;padding:12px 16px;text-align:center}</style>
+#live.show{left:16px;right:16px;bottom:24px;background:var(--text);color:var(--bg);border-radius:16px;padding:12px 16px;text-align:center}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}a:active{opacity:.65}a:focus-visible{outline:3px solid #1668d8;outline-offset:2px}
+a.go{display:grid;place-items:center}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:10px}.two .go{padding:8px 6px}
+.banks{display:grid;gap:10px}.banks,.help,.saved{scroll-margin-top:8px}.banks h3+p{padding:0 6px;margin-top:-4px}.banks .label{margin:8px 0 0}
+.help{border:2px solid var(--accent)}.lines{border:1px solid var(--line)}
+.card-qr{display:block;width:min(100%,320px);height:auto;margin:0 auto;border-radius:14px;background:#fff;-webkit-touch-callout:default}
+ol{margin:0;padding-left:1.4em}li{padding:3px 0}</style>
 </head>
 <body>
 <main id="app"></main>
@@ -86,22 +94,10 @@ const dates_ts_1 = need("src/i18n/dates.ts");
 const describe_ts_1 = need("src/i18n/describe.ts");
 const page_ts_1 = need("src/i18n/page.ts");
 const strings_ts_1 = need("src/i18n/strings.ts");
+const anh_qr_ts_1 = need("web/src/anh-qr.ts");
+const dom_ts_1 = need("web/src/dom.ts");
+const tra_tien_ts_1 = need("web/src/tra-tien.ts");
 const zalo_ts_1 = need("web/src/zalo.ts");
-function el(tag, className, ...children) {
-    const x = document.createElement(tag);
-    if (className)
-        x.className = className;
-    for (const c of children)
-        if (c)
-            x.append(c);
-    return x;
-}
-function button(className, text, onClick) {
-    const b = el('button', className, text);
-    b.type = 'button';
-    b.addEventListener('click', () => onClick(b));
-    return b;
-}
 let lang = ((_a = navigator.languages) !== null && _a !== void 0 ? _a : [navigator.language]).some((x) => /^vi/i.test(x)) ? 'vi' : 'en';
 let opened = (0, link_ts_1.decodeBill)(location.hash);
 let viewer = null;
@@ -109,13 +105,14 @@ const inZalo = (0, zalo_ts_1.isZalo)(navigator.userAgent);
 const root = document.getElementById('app');
 function draw(focus = true) {
     var _a;
+    (0, tra_tien_ts_1.stopWaiting)();
     const t = page_ts_1.PAGE[lang];
     document.documentElement.lang = lang;
-    const bar = el('div', 'bar');
+    const bar = (0, dom_ts_1.el)('div', 'bar');
     if (viewer)
-        bar.append(button('text', t.notYou, () => go(null)));
-    bar.append(el('span', 'grow'));
-    const other = button('text', lang === 'vi' ? 'English' : 'Tiếng Việt', () => {
+        bar.append((0, dom_ts_1.button)('text', t.notYou, () => go(null)));
+    bar.append((0, dom_ts_1.el)('span', 'grow'));
+    const other = (0, dom_ts_1.button)('text', lang === 'vi' ? 'English' : 'Tiếng Việt', () => {
         lang = lang === 'vi' ? 'en' : 'vi';
         draw(false);
     });
@@ -132,19 +129,19 @@ function go(p) {
     draw();
 }
 function heading(text, className = '') {
-    const h = el('h1', className, text);
+    const h = (0, dom_ts_1.el)('h1', className, text);
     h.tabIndex = -1;
     return h;
 }
-const label = (text) => el('h2', 'label', text);
-const note = (kind, title, text) => el('div', `note ${kind}`, el('b', '', title), !!text && el('div', 'small', text));
+const label = (text) => (0, dom_ts_1.el)('h2', 'label', text);
+const note = (kind, title, text) => (0, dom_ts_1.el)('div', `note ${kind}`, (0, dom_ts_1.el)('b', '', title), !!text && (0, dom_ts_1.el)('div', 'small', text));
 function problem(why) {
     const t = page_ts_1.PAGE[lang];
-    return [el('div', 'middle', heading(t[`${why}Title`]), el('p', 'soft', t[`${why}Text`]))];
+    return [(0, dom_ts_1.el)('div', 'middle', heading(t[`${why}Title`]), (0, dom_ts_1.el)('p', 'soft', t[`${why}Text`]))];
 }
 function plate(b, p, className = '') {
     var _a;
-    const x = el('span', `plate c${b.colors[p] % 8} ${className}`, ((_a = [...b.names[p]][0]) !== null && _a !== void 0 ? _a : '?').toUpperCase());
+    const x = (0, dom_ts_1.el)('span', `plate c${b.colors[p] % 8} ${className}`, ((_a = [...b.names[p]][0]) !== null && _a !== void 0 ? _a : '?').toUpperCase());
     x.setAttribute('aria-hidden', 'true');
     return x;
 }
@@ -158,7 +155,7 @@ const titleOf = (b) => b.meal.title || strings_ts_1.STRINGS[lang].untitled;
 function pickView(b) {
     const t = page_ts_1.PAGE[lang];
     const people = everyone(b);
-    const table = el('div', 'table', el('div', 'top', el('span', 'small', titleOf(b)), el('b', 'money', (0, money_ts_1.formatMoney)((0, bill_ts_1.mealTotal)(b.meal))), el('span', 'tiny', dayOf(b))));
+    const table = (0, dom_ts_1.el)('div', 'table', (0, dom_ts_1.el)('div', 'top', (0, dom_ts_1.el)('span', 'small', titleOf(b)), (0, dom_ts_1.el)('b', 'money', (0, money_ts_1.formatMoney)((0, bill_ts_1.mealTotal)(b.meal))), (0, dom_ts_1.el)('span', 'tiny', dayOf(b))));
     people.forEach((p, i) => {
         const a = (i / people.length) * 2 * Math.PI - Math.PI / 2;
         const seat = plate(b, p, people.length > 9 ? 'seat tight' : 'seat');
@@ -166,19 +163,19 @@ function pickView(b) {
         seat.style.top = `${50 + 41 * Math.sin(a)}%`;
         table.append(seat);
     });
-    const names = el('div', 'card');
+    const names = (0, dom_ts_1.el)('div', 'card');
     for (const p of people) {
-        names.append(button('row pick', null, () => go(p)));
-        names.lastElementChild.append(plate(b, p), el('b', 'grow', b.names[p]), arrow());
+        names.append((0, dom_ts_1.button)('row pick', null, () => go(p)));
+        names.lastElementChild.append(plate(b, p), (0, dom_ts_1.el)('b', 'grow', b.names[p]), arrow());
     }
-    return [table, heading(t.whoAreYou, 'center'), el('p', 'soft center', t.pickHelp(b.names[(0, bill_ts_1.collectorOf)(b.meal, b.me)])), names, el('p', 'small soft center', t.notHere), ...ending()];
+    return [table, heading(t.whoAreYou, 'center'), (0, dom_ts_1.el)('p', 'soft center', t.pickHelp(b.names[(0, bill_ts_1.collectorOf)(b.meal, b.me)])), names, (0, dom_ts_1.el)('p', 'small soft center', t.notHere), ...ending()];
 }
 const arrow = () => {
-    const x = el('span', 'arrow', '›');
+    const x = (0, dom_ts_1.el)('span', 'arrow', '›');
     x.setAttribute('aria-hidden', 'true');
     return x;
 };
-const ending = () => [el('p', 'tiny soft center', page_ts_1.PAGE[lang].footer), el('p', 'tiny soft center', page_ts_1.PAGE[lang].privacy)];
+const ending = () => [(0, dom_ts_1.el)('p', 'tiny soft center', page_ts_1.PAGE[lang].footer), (0, dom_ts_1.el)('p', 'tiny soft center', page_ts_1.PAGE[lang].privacy)];
 function shareView(b, p) {
     const t = page_ts_1.PAGE[lang];
     const hub = (0, bill_ts_1.collectorOf)(b.meal, b.me);
@@ -186,8 +183,8 @@ function shareView(b, p) {
     const out = [];
     const hero = (caption, amount, sub) => {
         const h = heading('');
-        h.append(el('span', 'caption', caption), el('span', 'hero', (0, money_ts_1.formatMoney)(amount)));
-        out.push(el('div', 'sun wrap', el('div', 'small', `${b.names[p]}, ${titleOf(b)}, ${dayOf(b)}`), h, !!sub && el('div', 'small strong', sub)));
+        h.append((0, dom_ts_1.el)('span', 'caption', caption), (0, dom_ts_1.el)('span', 'hero', (0, money_ts_1.formatMoney)(amount)));
+        out.push((0, dom_ts_1.el)('div', 'sun wrap', (0, dom_ts_1.el)('div', 'small', `${b.names[p]}, ${titleOf(b)}, ${dayOf(b)}`), h, !!sub && (0, dom_ts_1.el)('div', 'small strong', sub)));
     };
     if (p === hub) {
         const coming = all.filter((x) => x.due > 0);
@@ -203,12 +200,8 @@ function shareView(b, p) {
         const shop = x.paid ? t.paidShop((0, money_ts_1.formatMoney)(x.paid), (0, money_ts_1.formatMoney)(x.share)) : '';
         if (x.state === 'owes') {
             const sub = x.got ? t.alreadyPaid((0, money_ts_1.formatMoney)(x.got)) : shop;
-            const shot = inZalo && !!b.account;
-            if (shot)
-                out.push(shotCard(b, p, x, name, sub), el('p', 'small soft', t.openOutside));
-            else
-                hero(t.youPay(name), x.due, sub);
-            out.push(...payPart(b, p, x, hub, shot));
+            hero(t.youPay(name), x.due, sub);
+            out.push(...payPart(b, p, x, hub));
         }
         else if (x.state === 'back') {
             hero(t.youGet(name), -x.due, x.got ? t.overPaid((0, money_ts_1.formatMoney)(x.got)) : shop);
@@ -224,20 +217,18 @@ function shareView(b, p) {
 }
 function qrImage(b, p, x) {
     const a = b.account;
-    const img = el('img', 'qr');
-    img.src = pngUrl((0, qr_ts_1.qrPng)((0, vietqr_ts_1.vietQr)(a, x.due, noteOf(b, p))));
+    const img = (0, dom_ts_1.el)('img', 'qr');
+    img.src = (0, anh_qr_ts_1.pngUrl)((0, qr_ts_1.qrPng)((0, vietqr_ts_1.vietQr)(a, x.due, noteOf(b, p))));
     img.alt = strings_ts_1.STRINGS[lang].qrLabel((0, money_ts_1.formatMoney)(x.due), a.holder);
     return img;
 }
 const noteOf = (b, p) => (0, vietqr_ts_1.transferNote)(b.names[p], titleOf(b));
-function shotCard(b, p, x, name, sub) {
+function shotCard(b, p, x, name) {
     const t = page_ts_1.PAGE[lang];
     const a = b.account;
-    const h = heading('');
-    h.append(el('span', 'caption', t.youPay(name)), el('span', 'hero', (0, money_ts_1.formatMoney)(x.due)));
-    return el('div', 'card shot wrap', el('p', 'small strong', t.takeShot), h, !!sub && el('p', 'tiny', sub), qrImage(b, p, x), el('b', '', a.holder), el('div', 'small', `${(0, banks_ts_1.bankName)(a.bank)}, ${a.number}`), el('div', 'small', `${strings_ts_1.STRINGS[lang].note}: ${noteOf(b, p)}`));
+    return (0, dom_ts_1.el)('div', 'card shot wrap', (0, dom_ts_1.el)('p', 'small strong', t.takeShot), (0, dom_ts_1.el)('div', '', (0, dom_ts_1.el)('span', 'caption', t.youPay(name)), (0, dom_ts_1.el)('span', 'hero', (0, money_ts_1.formatMoney)(x.due))), qrImage(b, p, x), (0, dom_ts_1.el)('b', '', a.holder), (0, dom_ts_1.el)('div', 'small', `${(0, banks_ts_1.bankName)(a.bank)}, ${a.number}`), (0, dom_ts_1.el)('div', 'small', `${strings_ts_1.STRINGS[lang].note}: ${noteOf(b, p)}`));
 }
-function payPart(b, p, x, hub, shot) {
+function payPart(b, p, x, hub) {
     const t = page_ts_1.PAGE[lang];
     const s = strings_ts_1.STRINGS[lang];
     const name = b.names[hub];
@@ -245,30 +236,28 @@ function payPart(b, p, x, hub, shot) {
     const out = [];
     if (a) {
         const text = noteOf(b, p);
-        const rows = el('div', 'card');
-        const add = (title, value, raw = value) => {
-            const copy = button('text', s.copy, (btn) => void copyInto(btn, raw));
+        const row = (title, value, raw = value) => {
+            const copy = (0, dom_ts_1.button)('text', s.copy, (btn) => void copyInto(btn, raw));
             copy.setAttribute('aria-label', s.copyOf(title));
-            rows.append(el('div', 'row', el('div', 'grow', el('div', 'tiny soft', title), el('b', 'wrap', value)), copy));
+            return (0, dom_ts_1.el)('div', 'row', (0, dom_ts_1.el)('div', 'grow', (0, dom_ts_1.el)('div', 'tiny soft', title), (0, dom_ts_1.el)('b', 'wrap', value)), copy);
         };
-        rows.append(el('div', 'row', el('div', 'grow', el('div', 'tiny soft', s.bank), el('b', 'wrap', `${(0, banks_ts_1.bankName)(a.bank)}, ${a.holder}`))));
-        add(s.accountNumber, a.number);
-        add(s.amount, (0, money_ts_1.formatMoney)(x.due), String(x.due));
-        add(s.note, text);
-        if (shot)
-            out.push(el('p', 'small strong', t.checkName(a.holder)), label(t.orCopy), rows);
+        const copyRows = (first) => (0, dom_ts_1.el)('div', 'card lines', first, row(s.accountNumber, a.number), row(s.amount, (0, money_ts_1.formatMoney)(x.due), String(x.due)), row(s.note, text));
+        const rows = copyRows((0, dom_ts_1.el)('div', 'row', (0, dom_ts_1.el)('div', 'grow', (0, dom_ts_1.el)('div', 'tiny soft', s.bank), (0, dom_ts_1.el)('b', 'wrap', `${(0, banks_ts_1.bankName)(a.bank)}, ${a.holder}`))));
+        out.push(...(0, tra_tien_ts_1.payButtons)({ lang, account: a, amount: x.due, note: text, copyRows: () => copyRows() }));
+        if (inZalo)
+            out.push(shotCard(b, p, x, name), (0, dom_ts_1.el)('p', 'small soft', t.openOutside), (0, dom_ts_1.el)('p', 'small strong', t.checkName(a.holder)), label(t.orCopy), rows);
         else
-            out.push(label(t.payNow), el('div', 'card pad', qrImage(b, p, x), el('p', 'small', t.saveQr), el('p', 'small strong', t.checkName(a.holder))), rows);
+            out.push(label(t.payNow), (0, dom_ts_1.el)('div', 'card pad', qrImage(b, p, x), (0, dom_ts_1.el)('p', 'small', t.saveQr), (0, dom_ts_1.el)('p', 'small strong', t.checkName(a.holder))), rows);
     }
     else
         out.push(note('warn', t.noAccountTitle(name), t.noAccountText(name)));
     const message = t.tellMessage(b.names[p], (0, money_ts_1.formatMoney)(x.due), titleOf(b), name);
-    const tell = el('div', 'card pad tell', el('h2', '', t.tellTitle(name)), el('p', 'wrap message', message), el('p', 'small soft', t.tellHelp));
+    const tell = (0, dom_ts_1.el)('div', 'card pad tell', (0, dom_ts_1.el)('h2', '', t.tellTitle(name)), (0, dom_ts_1.el)('p', 'wrap message', message), (0, dom_ts_1.el)('p', 'small soft', t.tellHelp));
     tell.hidden = true;
     if (typeof navigator.share === 'function')
-        tell.append(button('go', t.sendMessage, () => void navigator.share({ text: message }).catch(() => { })));
-    tell.append(button(typeof navigator.share === 'function' ? 'go quiet' : 'go', t.copyMessage, (btn) => void copyInto(btn, message)));
-    const paid = button('go', t.iPaid, () => {
+        tell.append((0, dom_ts_1.button)('go', t.sendMessage, () => void navigator.share({ text: message }).catch(() => { })));
+    tell.append((0, dom_ts_1.button)(typeof navigator.share === 'function' ? 'go quiet' : 'go', t.copyMessage, (btn) => void copyInto(btn, message)));
+    const paid = (0, dom_ts_1.button)('go', t.iPaid, () => {
         tell.hidden = false;
         paid.hidden = true;
         const h = tell.querySelector('h2');
@@ -283,7 +272,7 @@ function details(b, p) {
     const t = page_ts_1.PAGE[lang];
     const s = strings_ts_1.STRINGS[lang];
     const words = { t: s, nameOf: (q) => (q === p ? s.you : b.names[q]) };
-    const line = (title, sub, value, strong = false) => el('div', strong ? 'row strong' : 'row', el('div', 'grow wrap', title, !!sub && el('div', 'small soft', sub)), el('span', 'money', value));
+    const line = (title, sub, value, strong = false) => (0, dom_ts_1.el)('div', strong ? 'row strong' : 'row', (0, dom_ts_1.el)('div', 'grow wrap', title, !!sub && (0, dom_ts_1.el)('div', 'small soft', sub)), (0, dom_ts_1.el)('span', 'money', value));
     const out = [label(t.whatYouHad)];
     const many = b.meal.rounds.length > 1;
     const roundName = (i) => (many ? [s.roundN(i + 1), b.meal.rounds[i].shop].filter(Boolean).join(' · ') : b.meal.rounds[i].shop || titleOf(b));
@@ -291,7 +280,7 @@ function details(b, p) {
         if (!r.people.includes(p))
             return;
         const lines = (0, bill_ts_1.explain)(r, p, b.meal.step, b.me);
-        const card = el('div', 'card', el('div', 'row head', el('b', 'wrap', roundName(i))));
+        const card = (0, dom_ts_1.el)('div', 'card', (0, dom_ts_1.el)('div', 'row head', (0, dom_ts_1.el)('b', 'wrap', roundName(i))));
         if (!lines.length)
             card.append(line(s.nothing, undefined, '0'));
         for (const x of lines)
@@ -300,11 +289,11 @@ function details(b, p) {
         out.push(card);
     });
     if (out.length === 1)
-        out.push(el('p', 'soft', t.onlyPaid));
+        out.push((0, dom_ts_1.el)('p', 'soft', t.onlyPaid));
     const shop = b.meal.rounds.map((r) => { var _a; return (_a = (0, bill_ts_1.paidOf)(r, b.me)[p]) !== null && _a !== void 0 ? _a : 0; });
     const x = (0, settle_ts_1.standings)(b.meal, b.me, b.marks).find((q) => q.person === p);
     if (x && shop.some(Boolean)) {
-        const card = el('div', 'card', line(s.shareOf(s.you), undefined, (0, money_ts_1.formatNumber)(x.share)));
+        const card = (0, dom_ts_1.el)('div', 'card', line(s.shareOf(s.you), undefined, (0, money_ts_1.formatNumber)(x.share)));
         shop.forEach((n, i) => n && card.append(line(s.paidAtShop, roundName(i), (0, money_ts_1.formatNumber)(-n))));
         card.append(line(x.net < 0 ? s.toGetBack : x.net > 0 ? s.stillToSend : s.even, undefined, (0, money_ts_1.formatMoney)(Math.abs(x.net)), true));
         out.push(label(s.nightSum), card);
@@ -317,20 +306,14 @@ function tableList(b, p, all, hub) {
     const t = page_ts_1.PAGE[lang];
     const s = strings_ts_1.STRINGS[lang];
     const shares = new Map(all.map((x) => [x.person, x]));
-    const card = el('div', 'card');
+    const card = (0, dom_ts_1.el)('div', 'card');
     const hubShare = (0, bill_ts_1.mealTotal)(b.meal) - all.reduce((a, x) => a + x.share, 0);
     for (const q of everyone(b)) {
         const x = shares.get(q);
         const state = !x ? t.collects : x.state === 'owes' ? t.owes((0, money_ts_1.formatMoney)(x.due)) : x.state === 'back' ? t.gets((0, money_ts_1.formatMoney)(-x.due)) : x.state === 'done' ? t.settled : t.free;
-        card.append(el('div', 'row', plate(b, q), el('div', 'grow wrap', el('b', '', b.names[q], q === p && ` ${t.you}`), el('div', 'small soft', s.shareIs((0, money_ts_1.formatMoney)(x ? x.share : hubShare)), !!(x === null || x === void 0 ? void 0 : x.paid) && `, ${s.paidAtShop.toLocaleLowerCase(lang)} ${(0, money_ts_1.formatMoney)(x.paid)}`), el('span', `chip ${(_a = x === null || x === void 0 ? void 0 : x.state) !== null && _a !== void 0 ? _a : 'hub'}`, state))));
+        card.append((0, dom_ts_1.el)('div', 'row', plate(b, q), (0, dom_ts_1.el)('div', 'grow wrap', (0, dom_ts_1.el)('b', '', b.names[q], q === p && ` ${t.you}`), (0, dom_ts_1.el)('div', 'small soft', s.shareIs((0, money_ts_1.formatMoney)(x ? x.share : hubShare)), !!(x === null || x === void 0 ? void 0 : x.paid) && `, ${s.paidAtShop.toLocaleLowerCase(lang)} ${(0, money_ts_1.formatMoney)(x.paid)}`), (0, dom_ts_1.el)('span', `chip ${(_a = x === null || x === void 0 ? void 0 : x.state) !== null && _a !== void 0 ? _a : 'hub'}`, state))));
     }
     return [label(t.everyone), card];
-}
-function pngUrl(bytes) {
-    let text = '';
-    for (const x of bytes)
-        text += String.fromCharCode(x);
-    return `data:image/png;base64,${btoa(text)}`;
 }
 async function copyText(text) {
     try {
@@ -338,21 +321,7 @@ async function copyText(text) {
         return true;
     }
     catch {
-        const box = el('textarea', 'offscreen');
-        box.value = text;
-        box.readOnly = true;
-        document.body.append(box);
-        box.select();
-        box.setSelectionRange(0, text.length);
-        try {
-            return document.execCommand('copy');
-        }
-        catch {
-            return false;
-        }
-        finally {
-            box.remove();
-        }
+        return (0, dom_ts_1.copyNow)(text);
     }
 }
 const live = document.getElementById('live');
@@ -723,6 +692,7 @@ exports.stampChanged = stampChanged;
 exports.decodeBill = decodeBill;
 const fflate_1 = need("node_modules/fflate/esm/browser.js");
 const bill_ts_1 = need("src/core/bill.ts");
+const day_ts_1 = need("src/core/day.ts");
 const crc32_ts_1 = need("src/core/crc32.ts");
 const money_ts_1 = need("src/core/money.ts");
 const settle_ts_1 = need("src/core/settle.ts");
@@ -763,9 +733,9 @@ function pack(s) {
     const paying = m.rounds.flatMap((r) => Object.keys(r.paid));
     const people = [...new Set([me, ...(0, settle_ts_1.settlePeople)(m, me, s.marks), hub, ...paying])];
     const at = (p) => people.indexOf(p);
-    const date = new Date(m.createdAt);
+    const { y, m: month, d } = (0, day_ts_1.partsOf)((0, day_ts_1.mealDate)(m));
     return [
-        (0, exports.cleanText)(s.title), date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate(), m.step, at(hub),
+        (0, exports.cleanText)(s.title), y * 10000 + month * 100 + d, m.step, at(hub),
         people.map((p) => [(0, exports.cleanText)(s.nameOf(p), 40) || '?', s.colorOf(p)]),
         m.rounds.map((r) => packRound(r, at)),
         s.account ? [s.account.bank, s.account.number, s.account.holder] : 0,
@@ -3212,6 +3182,84 @@ function unzipSync(data, opts) {
     return files;
 }
 },
+"src/core/day.ts"(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.slotOf = exports.dayToCheck = exports.roundDate = exports.mealDate = exports.isLikely = exports.OLDEST = exports.nightBefore = exports.addDays = exports.daysFrom = exports.clockOf = exports.partsOf = exports.DAY_FROM = void 0;
+exports.makeDate = makeDate;
+exports.isDate = isDate;
+exports.dateOf = dateOf;
+exports.noonOf = noonOf;
+exports.daysApart = daysApart;
+exports.setDay = setDay;
+exports.whenOf = whenOf;
+exports.DAY_FROM = ['in', 'print', 'photo', 'today', 'user'];
+const two = (n) => String(n).padStart(2, '0');
+function makeDate(y, m, d) {
+    const x = new Date(Date.UTC(y, m - 1, d));
+    return y >= 2000 && y <= 2099 && x.getUTCMonth() === m - 1 && x.getUTCDate() === d ? `${y}-${two(m)}-${two(d)}` : null;
+}
+const partsOf = (date) => {
+    const [y, m, d] = date.split('-').map(Number);
+    return { y, m, d };
+};
+exports.partsOf = partsOf;
+function isDate(x) {
+    if (typeof x !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(x))
+        return false;
+    const { y, m, d } = (0, exports.partsOf)(x);
+    return makeDate(y, m, d) === x;
+}
+function dateOf(time) {
+    const d = new Date(time);
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+const clockOf = (time) => `${two(new Date(time).getHours())}:${two(new Date(time).getMinutes())}`;
+exports.clockOf = clockOf;
+function noonOf(date) {
+    const { y, m, d } = (0, exports.partsOf)(date);
+    return new Date(y, m - 1, d, 12).getTime();
+}
+const count = (date) => { const { y, m, d } = (0, exports.partsOf)(date); return Date.UTC(y, m - 1, d) / 86400000; };
+const daysFrom = (a, b) => count(b) - count(a);
+exports.daysFrom = daysFrom;
+const addDays = (date, n) => new Date((count(date) + n) * 86400000).toISOString().slice(0, 10);
+exports.addDays = addDays;
+const nightBefore = (date, at) => (at !== undefined && at < '05:00' ? (0, exports.addDays)(date, -1) : date);
+exports.nightBefore = nightBefore;
+exports.OLDEST = 60;
+const isLikely = (date, today) => { const n = (0, exports.daysFrom)(date, today); return n >= 0 && n <= exports.OLDEST; };
+exports.isLikely = isLikely;
+const mealDate = (m) => { var _a, _b, _c; return (_c = (_b = (_a = m.rounds[0]) === null || _a === void 0 ? void 0 : _a.day) === null || _b === void 0 ? void 0 : _b.date) !== null && _c !== void 0 ? _c : dateOf(m.createdAt); };
+exports.mealDate = mealDate;
+const roundDate = (m, r) => { var _a, _b; return (_b = (_a = r.day) === null || _a === void 0 ? void 0 : _a.date) !== null && _b !== void 0 ? _b : (0, exports.mealDate)(m); };
+exports.roundDate = roundDate;
+function daysApart(m) {
+    const dates = m.rounds.map((r) => (0, exports.roundDate)(m, r)).sort();
+    return dates.length > 1 && (0, exports.daysFrom)(dates[0], dates.at(-1)) > 1;
+}
+const dayToCheck = (r) => !!r.receipt && !!r.day && (r.day.from === 'today' || !!r.day.guess);
+exports.dayToCheck = dayToCheck;
+const pickDay = (r, date) => {
+    const at = r.day && (r.day.from !== 'today' || r.day.date === date) ? r.day.at : undefined;
+    return { ...r, day: { date, from: 'user', ...(at ? { at } : {}) } };
+};
+function setDay(m, roundId, date) {
+    var _a;
+    const old = (0, exports.mealDate)(m);
+    const first = ((_a = m.rounds[0]) === null || _a === void 0 ? void 0 : _a.id) === roundId;
+    return {
+        ...m,
+        rounds: m.rounds.map((r) => { var _a; return (r.id === roundId ? pickDay(r, date) : first && ((_a = r.day) === null || _a === void 0 ? void 0 : _a.from) === 'today' && r.day.date === old ? { ...r, day: { ...r.day, date } } : r); }),
+    };
+}
+const slotOf = (at) => at < '05:00' ? 'night' : at < '10:30' ? 'morning' : at < '14:30' ? 'noon' : at < '17:00' ? 'afternoon' : at < '22:00' ? 'evening' : 'night';
+exports.slotOf = slotOf;
+function whenOf(m, r) {
+    const at = r.day ? r.day.at : r === m.rounds[0] ? (0, exports.clockOf)(m.createdAt) : undefined;
+    const { d, m: month } = (0, exports.partsOf)((0, exports.roundDate)(m, r));
+    return { slot: at ? (0, exports.slotOf)(at) : null, d, m: month };
+}
+},
 "src/core/crc32.ts"(exports){"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.crc32 = crc32;
@@ -3360,6 +3408,9 @@ function removeRound(m, roundId) {
     if (m.rounds.length < 2)
         return m;
     const rounds = m.rounds.filter((r) => r.id !== roundId);
+    const day = m.rounds[0].day;
+    if (day && !rounds[0].day)
+        rounds[0] = { ...rounds[0], day: { date: day.date, from: day.from } };
     return { ...m, rounds, title: rounds.length === 1 ? rounds[0].shop : m.title };
 }
 function eveningPart(m, p) {
@@ -5207,7 +5258,7 @@ exports.stringToBytes = exports.qrcode.stringToBytes;
 },
 "src/i18n/dates.ts"(exports){"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isSameYear = exports.isSameDay = void 0;
+exports.isSameYear = exports.isSameDay = exports.WEEK = void 0;
 exports.dayLabel = dayLabel;
 exports.fullDate = fullDate;
 exports.monthLabel = monthLabel;
@@ -5217,6 +5268,7 @@ const DAYS = {
     en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+exports.WEEK = { vi: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] };
 const isSameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 exports.isSameDay = isSameDay;
 const isSameYear = (a, b) => new Date(a).getFullYear() === new Date(b).getFullYear();
@@ -5267,7 +5319,10 @@ const vi = {
     noBillToday: 'Hôm nay chưa có bill nào.',
     welcomeTitle: 'Chia đúng món từng người',
     welcomeText: 'Chụp bill hoặc nhập tay, chạm người dưới từng món, app tính phần mỗi người.',
-    recent: 'Gần đây',
+    todayBills: 'Bill hôm nay',
+    earlier: 'Những ngày trước',
+    showMore: (n) => `Xem thêm ${n}`,
+    showLess: 'Thu gọn',
     unfinished: 'Đang làm dở',
     resume: 'Làm tiếp',
     discard: 'Bỏ',
@@ -5280,15 +5335,37 @@ const vi = {
     noHistoryText: 'Bill bạn lưu sẽ nằm ở đây, gom theo tháng.',
     searchHistory: 'Tìm tên buổi, quán, người',
     filterAll: 'Tất cả',
-    filterOpen: 'Chưa xong',
+    filterDraft: 'Nháp',
+    filterOpen: 'Chờ tiền',
+    filterDone: 'Đã đủ',
     noMatch: 'Không thấy bill nào',
     noMatchText: 'Thử gõ tên khác, hoặc chuyển sang "Tất cả".',
-    noOpenBill: 'Không còn bill nào chưa xong',
-    statusUnsent: 'Chưa gửi',
-    statusOwes: (n) => `Còn ${n} người chưa trả`,
-    statusBack: (n) => `Còn ${n} người chờ chuyển lại`,
-    statusDone: 'Đủ rồi',
+    noDraftBill: 'Không có bill nháp nào',
+    noOpenBill: 'Không còn bill nào chờ tiền',
+    noDoneBill: 'Chưa có bill nào nhận đủ tiền',
+    statusDraft: 'Nháp, chưa gửi',
+    statusOwes: (paid, all) => `Chờ tiền, ${paid}/${all} đã trả`,
+    statusOwesTo: (who, paid, all) => `Chờ ${who} nhận tiền, ${paid}/${all} đã trả`,
+    statusBack: (n) => `Cần chuyển lại ${n} người`,
+    statusBackBy: (who, n) => `${who} cần chuyển lại ${n} người`,
+    statusDone: 'Đã nhận đủ',
+    statusDoneTo: (who) => `${who} đã nhận đủ`,
+    statusFree: 'Không ai phải trả',
     month: (m, y) => `Tháng ${m}/${y}`,
+    eatDay: 'Ngày ăn',
+    mealAt: (slot, d, m) => `${{ morning: 'Bữa sáng', noon: 'Bữa trưa', afternoon: 'Bữa xế', evening: 'Bữa tối', night: 'Bữa khuya', none: 'Bữa' }[slot !== null && slot !== void 0 ? slot : 'none']} ${d}/${m}`,
+    dayGuessed: 'Chưa thấy ngày trên giấy, bạn xem lại',
+    dayUnsure: 'Ngày trên giấy đọc được hai cách, bạn xem lại',
+    dayFromPhoto: 'Lấy theo ngày chụp ảnh',
+    dayOnPaper: 'Đọc trên hoá đơn',
+    dayNotUsed: (day) => `Trên giấy đọc được ${day}. Ngày này chưa tới hoặc quá 60 ngày nên app chưa dùng`,
+    dayHelp: 'Lịch sử, file PDF và trang xem bill dùng ngày này. Ăn khuya qua nửa đêm thì tính là hôm trước.',
+    usePaperDay: (day) => `Dùng ngày trên giấy: ${day}`,
+    prevMonth: 'Tháng trước',
+    nextMonth: 'Tháng sau',
+    daysApart: 'Các tăng lệch nhau hơn 1 ngày',
+    daysApartText: 'Bữa này tính theo ngày của tăng 1. Nếu app đọc nhầm ngày, mở tăng đó ra sửa.',
+    shopFromPaper: 'Tên quán lấy trên hoá đơn. Bạn sửa thì lần sau gặp lại, app dùng tên bạn đã sửa.',
     shopLabel: 'Tên quán hoặc tên bữa',
     shopHint: 'Ví dụ: Lẩu tối nay',
     totalLabel: 'Tổng tiền',
@@ -5393,6 +5470,18 @@ const vi = {
     personHint: 'Ví dụ: Ngọc',
     needName: 'Bạn nhập tên trước nhé',
     nameTaken: 'Đã có người tên này rồi',
+    deletePerson: 'Xoá người này',
+    cannotDeletePerson: (who) => `Chưa xoá được ${who}`,
+    personInBills: (who, n, names) => `${who} còn trong ${n} bill: ${names}${n > 3 ? ` và ${n - 3} bill khác` : ''}.`,
+    personInDraft: (who) => `${who} đang ở trong bill bạn nhập dở.`,
+    personInBillsHelp: (who) => `Xoá đi thì bill mất tên. Bỏ ${who} khỏi bill, hoặc xoá bill, rồi mới xoá được người.`,
+    personInGroups: (who, names) => `${who} đang ở trong nhóm: ${names}. App sẽ bỏ ${who} khỏi nhóm rồi xoá.`,
+    personAccountToo: 'Số tài khoản đã lưu của người này cũng bị xoá.',
+    personEverywhere: 'Các máy khác dùng chung iCloud cũng xoá theo.',
+    personUndo: 'Xoá xong có nút Hoàn tác.',
+    leaveAndDelete: 'Bỏ khỏi nhóm và xoá',
+    personDeleted: (who) => `Đã xoá ${who}`,
+    groupEmpty: 'Chưa có ai',
     rounding: 'Làm tròn phần mỗi người',
     round1000: 'Tròn 1.000\u00a0₫',
     roundExact: 'Đúng từng đồng',
@@ -5513,7 +5602,6 @@ const vi = {
     addedToPot: 'Góp vào tiền gom',
     stillToSend: 'Còn phải chuyển',
     scan: 'Chụp bill',
-    scanned: 'Bill chụp',
     takePhoto: 'Chụp bằng camera',
     pickPhoto: 'Chọn ảnh có sẵn',
     scanRound: (n) => `Chụp bill tăng ${n}`,
@@ -5560,8 +5648,6 @@ const vi = {
     unlockDevicesText: 'Giao dịch gắn với Apple ID của bạn. Máy khác chưa nhận ra thì bấm Khôi phục giao dịch.',
     unlockFree: 'Không mua vẫn dùng được',
     unlockFreeText: 'Nhập tay, bill cũ, link, mã QR và đồng bộ iCloud luôn miễn phí. Bạn bè mở link cũng vậy.',
-    unlockPdf: 'PDF không có dòng giới thiệu app',
-    unlockPdfText: 'File PDF xuất từ bill chỉ còn số trang. Chưa mở khoá vẫn xuất PDF được như thường.',
     pdfExport: 'Xuất PDF',
     pdfFailed: 'Chưa xuất được PDF',
     pdfFailedText: 'Bạn thử lại nhé. Bill vẫn còn nguyên.',
@@ -5575,7 +5661,7 @@ const vi = {
     pdfSentBack: 'Đã chuyển lại',
     pdfNotPaid: 'Chưa trả',
     pdfNotSent: 'Chưa chuyển',
-    pdfBrand: (app) => `Xuất từ ${app}. Tải trên App Store:`,
+    pdfBrand: (app) => `Tạo bằng ${app}. Tải trên App Store:`,
     pdfPage: 'Trang {n}/{total}',
     payOnce: 'Trả một lần.\nKhông phải thuê bao, không tự gia hạn.',
     buy: 'Mua',
@@ -5782,10 +5868,24 @@ const vi = {
     noAccountSend: 'Người mở link sẽ không thấy mã QR.',
     owedToMe: 'Mọi người còn chưa trả bạn',
     iOwe: (amount) => `Bạn cần chuyển đi ${amount}`,
-    owedHelp: 'Tính những bill đã gửi hoặc đã đánh dấu trả.',
-    stillOpen: 'Chưa xong',
-    paidCount: (n, all) => `${n}/${all} đã xong`,
-    allPaid: 'đủ rồi',
+    owedHelp: 'Tính những bill đã gửi hoặc đã đánh dấu trả, chưa tính bill nháp.',
+    billCount: (n) => `${n} bill`,
+    owedBy: (who) => `${who} còn nợ bạn`,
+    owedNone: (who) => `${who} không còn nợ bạn`,
+    owedPick: 'Bill nào đã nhận tiền?',
+    owedPickHelp: 'Bỏ chọn bill nào bạn chưa nhận.',
+    receiveNow: (amount) => `Đã nhận ${amount}`,
+    receivePick: 'Chọn bill đã nhận tiền',
+    received: (amount) => `Đã ghi nhận ${amount}`,
+    undo: 'Hoàn tác',
+    undoPartly: 'Có bill vừa được sửa ở chỗ khác',
+    undoPartlyText: 'App giữ nguyên bill đó, không hoàn tác. Bạn mở bill ra xem lại nhé.',
+    owedBothWays: (who, amount) => `Bạn cũng đang cần chuyển ${who} ${amount}. App không tự cấn trừ.`,
+    remindTitle: 'Tin nhắn nhắc',
+    remindHello: (who, n) => (n === 1 ? `${who} ơi, còn 1 bill chưa chuyển mình nha:` : `${who} ơi, còn ${n} bill chưa chuyển mình nha:`),
+    remindLine: (title, day, amount) => `- ${title}, ${day}: ${amount}`,
+    remindTotal: (amount) => `Tổng cộng ${amount}.`,
+    remindAccount: (bank, number, holder) => `Chuyển về: ${bank}, ${number}, ${holder}`,
     owesTitle: 'Chưa trả',
     backTitle: (who) => `${who} cần chuyển lại`,
     doneTitle: 'Xong',
@@ -5831,7 +5931,10 @@ const en = {
     noBillToday: 'No bills yet today.',
     welcomeTitle: 'Split it by dish',
     welcomeText: 'Scan the bill or type it in, tap who had each dish, and the app works out every share.',
-    recent: 'Recent',
+    todayBills: "Today's meals",
+    earlier: 'Earlier days',
+    showMore: (n) => `Show ${n} more`,
+    showLess: 'Show less',
     unfinished: 'Unfinished',
     resume: 'Continue',
     discard: 'Discard',
@@ -5844,15 +5947,37 @@ const en = {
     noHistoryText: 'Bills you save show up here, grouped by month.',
     searchHistory: 'Search bill, shop or person',
     filterAll: 'All',
-    filterOpen: 'Unfinished',
+    filterDraft: 'Drafts',
+    filterOpen: 'Waiting',
+    filterDone: 'Settled',
     noMatch: 'No matching bills',
     noMatchText: 'Try another name, or switch to "All".',
-    noOpenBill: 'Every bill is finished',
-    statusUnsent: 'Not sent',
-    statusOwes: (n) => (n === 1 ? '1 person still to pay' : `${n} people still to pay`),
-    statusBack: (n) => (n === 1 ? '1 person to pay back' : `${n} people to pay back`),
-    statusDone: 'All settled',
+    noDraftBill: 'No draft bills',
+    noOpenBill: 'No bills are waiting for money',
+    noDoneBill: 'No bills are settled yet',
+    statusDraft: 'Draft, not sent',
+    statusOwes: (paid, all) => `Waiting, ${paid} of ${all} paid`,
+    statusOwesTo: (who, paid, all) => `${who} is waiting for money, ${paid} of ${all} paid`,
+    statusBack: (n) => (n === 1 ? 'Pay back 1 person' : `Pay back ${n} people`),
+    statusBackBy: (who, n) => (n === 1 ? `${who} needs to pay back 1 person` : `${who} needs to pay back ${n} people`),
+    statusDone: 'Fully paid',
+    statusDoneTo: (who) => `${who} is fully paid`,
+    statusFree: 'Nobody has to pay',
     month: (m, y) => `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`,
+    eatDay: 'Date of the meal',
+    mealAt: (slot, d, m) => `${{ morning: 'Breakfast', noon: 'Lunch', afternoon: 'Afternoon meal', evening: 'Dinner', night: 'Late meal', none: 'Meal' }[slot !== null && slot !== void 0 ? slot : 'none']} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${d}`,
+    dayGuessed: 'No date found on the receipt, please check',
+    dayUnsure: 'The date can be read two ways, please check',
+    dayFromPhoto: 'From the date of the photo',
+    dayOnPaper: 'Read from the receipt',
+    dayNotUsed: (day) => `The receipt seems to say ${day}. That is in the future or over 60 days ago, so it was not used`,
+    dayHelp: 'History, the PDF and the bill page use this date. A meal that runs past midnight counts as the day before.',
+    usePaperDay: (day) => `Use the date on the receipt: ${day}`,
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    daysApart: 'These rounds are more than 1 day apart',
+    daysApartText: 'This meal uses the date of round 1. If a date was read wrong, open that round to fix it.',
+    shopFromPaper: 'The shop name comes from the receipt. If you change it, your version is used next time.',
     shopLabel: 'Shop or meal name',
     shopHint: "Example: Tonight's hotpot",
     totalLabel: 'Total',
@@ -5957,6 +6082,18 @@ const en = {
     personHint: 'Example: Ngoc',
     needName: 'Please enter a name first',
     nameTaken: 'Someone already has this name',
+    deletePerson: 'Delete this person',
+    cannotDeletePerson: (who) => `${who} cannot be deleted yet`,
+    personInBills: (who, n, names) => `${who} is still in ${n === 1 ? '1 bill' : `${n} bills`}: ${names}${n > 3 ? ` and ${n - 3} more` : ''}.`,
+    personInDraft: (who) => `${who} is in the bill you have not finished.`,
+    personInBillsHelp: (who) => `Deleting would leave a bill without a name. Take ${who} off the bill, or delete the bill, first.`,
+    personInGroups: (who, names) => `${who} is in these groups: ${names}. The app will take ${who} out of them, then delete.`,
+    personAccountToo: 'The account number saved for this person is deleted too.',
+    personEverywhere: 'Your other phones on the same iCloud delete it too.',
+    personUndo: 'You can undo right after.',
+    leaveAndDelete: 'Remove from groups and delete',
+    personDeleted: (who) => `${who} was deleted`,
+    groupEmpty: 'No one yet',
     rounding: 'Rounding',
     round1000: 'To 1.000\u00a0₫',
     roundExact: 'Exact',
@@ -6077,7 +6214,6 @@ const en = {
     addedToPot: 'Added to the pot',
     stillToSend: 'Still to pay',
     scan: 'Scan bill',
-    scanned: 'Scanned bill',
     takePhoto: 'Use the camera',
     pickPhoto: 'Choose a photo',
     scanRound: (n) => `Scan round ${n}`,
@@ -6124,8 +6260,6 @@ const en = {
     unlockDevicesText: 'The purchase belongs to your Apple ID. If another iPhone does not recognize it, tap Restore purchase.',
     unlockFree: 'You can keep using it for free',
     unlockFreeText: 'Typing bills in, past bills, links, QR codes and iCloud sync are always free. So is opening a link for your friends.',
-    unlockPdf: 'PDFs without the app line',
-    unlockPdfText: 'PDFs you export only carry page numbers. You can export PDFs without unlocking too.',
     pdfExport: 'Export PDF',
     pdfFailed: 'Could not make the PDF',
     pdfFailedText: 'Please try again. The bill is unchanged.',
@@ -6346,10 +6480,24 @@ const en = {
     noAccountSend: 'People who open the link will not see a QR code.',
     owedToMe: 'Friends still owe you',
     iOwe: (amount) => `You need to send ${amount}`,
-    owedHelp: 'Counts bills you sent or marked as paid.',
-    stillOpen: 'Still open',
-    paidCount: (n, all) => `${n}/${all} settled`,
-    allPaid: 'all settled',
+    owedHelp: 'Counts bills you sent or marked as paid, not drafts.',
+    billCount: (n) => (n === 1 ? '1 bill' : `${n} bills`),
+    owedBy: (who) => `${who} owes you`,
+    owedNone: (who) => `${who} owes you nothing now`,
+    owedPick: 'Which bills were paid?',
+    owedPickHelp: 'Untick any bill you have not been paid for.',
+    receiveNow: (amount) => `Received ${amount}`,
+    receivePick: 'Pick the bills that were paid',
+    received: (amount) => `${amount} marked as received`,
+    undo: 'Undo',
+    undoPartly: 'A bill was changed somewhere else',
+    undoPartlyText: 'The app left that bill as it is. Please open it and check.',
+    owedBothWays: (who, amount) => `You also need to send ${who} ${amount}. The app does not net the two.`,
+    remindTitle: 'Reminder message',
+    remindHello: (who, n) => (n === 1 ? `Hi ${who}, 1 bill is still open:` : `Hi ${who}, ${n} bills are still open:`),
+    remindLine: (title, day, amount) => `- ${title}, ${day}: ${amount}`,
+    remindTotal: (amount) => `Total ${amount}.`,
+    remindAccount: (bank, number, holder) => `Please send it to: ${bank}, ${number}, ${holder}`,
     owesTitle: 'Not paid yet',
     backTitle: (who) => (who === 'You' ? 'You need to pass on' : `${who} needs to pass on`),
     doneTitle: 'Done',
@@ -6379,6 +6527,7 @@ exports.STRINGS = { vi, en };
 "src/i18n/describe.ts"(exports){"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.roundAdjustments = void 0;
+exports.statusText = statusText;
 exports.lateText = lateText;
 exports.partText = partText;
 exports.adjustmentText = adjustmentText;
@@ -6387,6 +6536,16 @@ exports.noteText = noteText;
 exports.lineText = lineText;
 const meal_ts_1 = need("src/core/meal.ts");
 const money_ts_1 = need("src/core/money.ts");
+function statusText({ t, nameOf }, s, hub) {
+    const who = hub && nameOf(hub);
+    switch (s.kind) {
+        case 'draft': return t.statusDraft;
+        case 'owes': return (who ? t.statusOwesTo(who, s.paid, s.all) : t.statusOwes(s.paid, s.all)) + (s.back ? `. ${who ? t.statusBackBy(who, s.back) : t.statusBack(s.back)}` : '');
+        case 'back': return who ? t.statusBackBy(who, s.count) : t.statusBack(s.count);
+        case 'done': return who ? t.statusDoneTo(who) : t.statusDone;
+        case 'free': return t.statusFree;
+    }
+}
 function lateText({ t }, r, p) {
     const x = r.late[p];
     if (!x)
@@ -6471,8 +6630,35 @@ const vi = {
     gotTitle: (hub) => `${hub} đã nhận tiền của bạn`,
     gaveTitle: (hub) => `${hub} đã chuyển lại cho bạn`,
     gaveText: 'Bạn xem tài khoản của mình để chắc tiền đã vào nhé.',
-    payNow: 'Trả ngay trên điện thoại này',
-    saveQr: 'Nhấn giữ mã QR để lưu ảnh, rồi mở app ngân hàng và chọn quét mã từ ảnh. Không lưu được thì chụp màn hình, hoặc chép từng dòng ở dưới.',
+    transfer: 'Chuyển tiền ngay',
+    saveImage: 'Lưu mã QR',
+    chooseBank: 'Chọn app ngân hàng của bạn',
+    copiesFirst: 'Bấm vào tên là trang chép sẵn số tài khoản người nhận, rồi mở app.',
+    bankAuto: 'Tự điền sẵn',
+    bankAutoText: 'Đã thử trên iPhone: app mở ra có sẵn người nhận và số tiền.',
+    bankImage: 'Cần ảnh mã QR',
+    bankImageText: 'Lưu mã QR trước. Mở app xong, vào quét QR rồi tải ảnh vừa lưu lên.',
+    bankOther: 'Ngân hàng khác',
+    bankOtherText: 'Chưa thử. App mở ra mà chưa có gì thì dùng ảnh mã QR hoặc dán số tài khoản. Không thấy ngân hàng của bạn thì cũng làm vậy.',
+    stuckTitle: (bank) => `Chưa thấy ${bank} mở ra?`,
+    stuckText: 'Có thể máy chưa cài app này, hoặc nơi đang mở trang không cho mở app khác. Bạn lưu mã QR, hoặc chép từng dòng.',
+    returnTitle: (bank) => `Đã chuyển bằng ${bank} xong chưa?`,
+    returnText: 'Xong rồi thì kéo xuống bấm "Tôi đã chuyển". App chưa điền sẵn thì lưu mã QR, hoặc chép từng dòng.',
+    otherWay: (bank) => `Thử cách khác để mở ${bank}`,
+    accountCopied: 'Đã chép số tài khoản.',
+    accountNotCopied: 'Máy chưa cho chép số tài khoản, bạn bấm chép ở dưới.',
+    imageTitle: 'Ảnh mã QR',
+    pickSave: 'Trong bảng hiện ra, chọn "Lưu hình ảnh". Không có mục đó thì nhấn giữ ảnh dưới đây rồi chọn lưu.',
+    pickSaveZalo: 'Trong bảng hiện ra, chọn "Lưu hình ảnh". Không có mục đó thì chụp màn hình ảnh dưới đây.',
+    holdImage: 'Nhấn giữ ảnh dưới đây rồi chọn lưu ảnh. Không được thì chụp màn hình.',
+    shotImage: 'Chụp màn hình ảnh dưới đây. Trong Zalo không nhấn giữ để lưu được.',
+    outside: 'Đang mở trong Zalo hay Messenger mà không lưu được, hoặc không mở được app? Bấm nút ba chấm, chọn mở bằng Safari hay trình duyệt của máy, rồi làm lại.',
+    nextTitle: 'Có ảnh trong máy rồi thì',
+    nextOpen: 'Mở app ngân hàng của bạn.',
+    nextScan: 'Vào quét QR.',
+    nextPick: 'Chọn ảnh trong thư viện, rồi chọn ảnh vừa lưu.',
+    payNow: 'Mã QR và thông tin chuyển khoản',
+    saveQr: 'Dùng máy khác quét mã này, hoặc bấm "Lưu mã QR" ở trên để có ảnh trong máy. Cũng có thể chép từng dòng ở dưới.',
     takeShot: 'Chụp màn hình, rồi vào app ngân hàng chọn ảnh từ thư viện.',
     openOutside: 'Muốn lưu riêng ảnh mã QR thì mở trang này bằng trình duyệt của máy, thường nằm trong nút ba chấm của Zalo.',
     orCopy: 'Hoặc chép từng dòng',
@@ -6497,7 +6683,7 @@ const vi = {
     you: '(bạn)',
     youCollectNone: 'Mọi khoản đã xong',
     footer: 'Trang chỉ để xem và không tự cập nhật. Bill đổi thì người gửi sẽ gửi link mới.',
-    privacy: 'Cả bill nằm trong link. Trang không lưu và không gửi gì đi đâu.',
+    privacy: 'Cả bill nằm trong link. Trang không lưu gì và không gửi gì qua mạng. Chỉ khi bạn bấm chọn ngân hàng, thông tin chuyển khoản mới được đưa sang app đó.',
     emptyTitle: 'Chưa có bill nào ở đây',
     emptyText: 'Bạn mở trang bằng đường link mà bạn bè gửi nhé.',
     damagedTitle: 'Link này bị thiếu hoặc bị đổi',
@@ -6524,8 +6710,35 @@ const en = {
     gotTitle: (hub) => `${hub} has your payment`,
     gaveTitle: (hub) => `${hub} has sent your money back`,
     gaveText: 'Check your account to be sure it arrived.',
-    payNow: 'Pay from this phone',
-    saveQr: 'Press and hold the QR code to save it, then open your bank app and scan from photos. If it will not save, take a screenshot, or copy each line below.',
+    transfer: 'Pay now',
+    saveImage: 'Save QR code',
+    chooseBank: 'Pick your bank app',
+    copiesFirst: 'Tapping a name copies the account number to pay, then opens the app.',
+    bankAuto: 'Filled in for you',
+    bankAutoText: 'Tried on iPhone: the app opens with the recipient and the amount already there.',
+    bankImage: 'Needs the QR image',
+    bankImageText: 'Save the QR code first. Once the app is open, go to scan QR and upload the image you saved.',
+    bankOther: 'Other banks',
+    bankOtherText: 'Not tried yet. If the app opens empty, use the QR image or paste the account number. Do the same if your bank is not listed.',
+    stuckTitle: (bank) => `${bank} did not open?`,
+    stuckText: 'The app may not be installed, or the place showing this page may block opening other apps. Save the QR code, or copy each line.',
+    returnTitle: (bank) => `Finished paying with ${bank}?`,
+    returnText: 'If so, scroll down and tap "I have paid". If the app was empty, save the QR code, or copy each line.',
+    otherWay: (bank) => `Try another way to open ${bank}`,
+    accountCopied: 'Account number copied.',
+    accountNotCopied: 'This phone did not allow copying the account number. Use the copy button below.',
+    imageTitle: 'QR image',
+    pickSave: 'In the sheet that opens, choose "Save Image". If it is not there, press and hold the image below and save it.',
+    pickSaveZalo: 'In the sheet that opens, choose "Save Image". If it is not there, take a screenshot of the image below.',
+    holdImage: 'Press and hold the image below, then save it. If that fails, take a screenshot.',
+    shotImage: 'Take a screenshot of the image below. Zalo does not allow press and hold to save.',
+    outside: 'Opened this inside Zalo or Messenger and it will not save, or the bank app will not open? Tap the three dots, open the page in Safari or your phone browser, and try again.',
+    nextTitle: 'Once the image is on your phone',
+    nextOpen: 'Open your bank app.',
+    nextScan: 'Go to scan QR.',
+    nextPick: 'Choose a photo from your library, then pick the image you just saved.',
+    payNow: 'QR code and transfer details',
+    saveQr: 'Scan this code with another phone, or tap "Save QR code" above to get the image. You can also copy each line below.',
     takeShot: 'Take a screenshot, then pick it from your photos in your bank app.',
     openOutside: 'To save only the QR image, open this page in your phone browser, usually under the three dots in Zalo.',
     orCopy: 'Or copy each line',
@@ -6550,7 +6763,7 @@ const en = {
     you: '(you)',
     youCollectNone: 'Everything is settled',
     footer: 'This page is view only and does not update. If the bill changes, the sender will send a new link.',
-    privacy: 'The whole bill is inside the link. This page stores nothing and sends nothing.',
+    privacy: 'The whole bill is inside the link. This page stores nothing and sends nothing over the network. Only when you pick a bank are the transfer details handed to that app.',
     emptyTitle: 'No bill here yet',
     emptyText: 'Open this page from the link your friend sent.',
     damagedTitle: 'This link is incomplete or was changed',
@@ -6560,11 +6773,296 @@ const en = {
 };
 exports.PAGE = { vi, en };
 },
+"web/src/anh-qr.ts"(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.pngUrl = pngUrl;
+exports.qrCard = qrCard;
+exports.shareImage = shareImage;
+const qr_ts_1 = need("src/core/qr.ts");
+const dom_ts_1 = need("web/src/dom.ts");
+function pngUrl(bytes) {
+    let text = '';
+    for (const x of bytes)
+        text += String.fromCharCode(x);
+    return `data:image/png;base64,${btoa(text)}`;
+}
+function qrCard(qr, text) {
+    var _a;
+    try {
+        return (_a = drawCard(qr, text)) !== null && _a !== void 0 ? _a : pngUrl((0, qr_ts_1.qrPng)(qr));
+    }
+    catch {
+        return pngUrl((0, qr_ts_1.qrPng)(qr));
+    }
+}
+function drawCard(qr, { holder, account, amount, note }) {
+    const width = 1080, edge = 60, room = width - edge * 2;
+    const cells = (0, qr_ts_1.qrCells)(qr);
+    const unit = Math.floor(room / (cells.length + 4));
+    const side = unit * cells.length;
+    const canvas = (0, dom_ts_1.el)('canvas', '');
+    const c = canvas.getContext('2d');
+    if (!c)
+        return null;
+    const font = (size, weight) => `${weight} ${size}px -apple-system, system-ui, sans-serif`;
+    const lines = [];
+    for (const [words, size, weight] of [[holder, 52, 700], [account, 40, 400], [amount, 76, 800], [note, 40, 400]]) {
+        c.font = font(size, weight);
+        let line = '';
+        for (const word of words.split(' ')) {
+            if (line && c.measureText(`${line} ${word}`).width > room) {
+                lines.push({ text: line, size, weight });
+                line = word;
+            }
+            else
+                line = line ? `${line} ${word}` : word;
+        }
+        lines.push({ text: line, size, weight });
+    }
+    const top = edge + unit * 2;
+    canvas.width = width;
+    canvas.height = Math.ceil(top + side + unit * 4 + lines.reduce((h, l) => h + l.size * 1.4, 0) + edge);
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, width, canvas.height);
+    c.fillStyle = '#000';
+    const left = Math.round((width - side) / 2);
+    cells.forEach((row, y) => row.forEach((dark, x) => dark && c.fillRect(left + x * unit, top + y * unit, unit, unit)));
+    c.textAlign = 'center';
+    c.textBaseline = 'top';
+    let y = top + side + unit * 4;
+    for (const l of lines) {
+        c.font = font(l.size, l.weight);
+        c.fillText(l.text, width / 2, y, room);
+        y += l.size * 1.4;
+    }
+    const { data } = c.getImageData(left, top, side, side);
+    const isDark = (row, col) => data[((row * unit + (unit >> 1)) * side + col * unit + (unit >> 1)) * 4] < 128;
+    if (cells.some((row, i) => row.some((dark, k) => dark !== isDark(i, k))))
+        return null;
+    const url = canvas.toDataURL('image/png');
+    return url.startsWith('data:image/png;base64,') ? url : null;
+}
+function shareImage(url, failed) {
+    if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function')
+        return false;
+    const bytes = Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (x) => x.charCodeAt(0));
+    const files = [new File([bytes], 'chung-ban-qr.png', { type: 'image/png' })];
+    if (!navigator.canShare({ files }))
+        return false;
+    navigator.share({ files }).catch((e) => {
+        if (e.name !== 'AbortError')
+            failed();
+    });
+    return true;
+}
+},
+"web/src/dom.ts"(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.el = el;
+exports.button = button;
+exports.copyNow = copyNow;
+function el(tag, className, ...children) {
+    const x = document.createElement(tag);
+    if (className)
+        x.className = className;
+    for (const c of children)
+        if (c)
+            x.append(c);
+    return x;
+}
+function button(className, text, onClick) {
+    const b = el('button', className, text);
+    b.type = 'button';
+    b.addEventListener('click', () => onClick(b));
+    return b;
+}
+function copyNow(text) {
+    const box = el('textarea', 'offscreen');
+    box.value = text;
+    box.readOnly = true;
+    document.body.append(box);
+    box.select();
+    box.setSelectionRange(0, text.length);
+    try {
+        return document.execCommand('copy');
+    }
+    catch {
+        return false;
+    }
+    finally {
+        box.remove();
+    }
+}
+},
+"web/src/tra-tien.ts"(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.stopWaiting = void 0;
+exports.payButtons = payButtons;
+const banks_ts_1 = need("src/core/banks.ts");
+const money_ts_1 = need("src/core/money.ts");
+const vietqr_ts_1 = need("src/core/vietqr.ts");
+const page_ts_1 = need("src/i18n/page.ts");
+const strings_ts_1 = need("src/i18n/strings.ts");
+const anh_qr_ts_1 = need("web/src/anh-qr.ts");
+const dom_ts_1 = need("web/src/dom.ts");
+const ngan_hang_ts_1 = need("web/src/ngan-hang.ts");
+const zalo_ts_1 = need("web/src/zalo.ts");
+function payButtons({ lang, account: a, amount, note, copyRows }) {
+    const t = page_ts_1.PAGE[lang];
+    const s = strings_ts_1.STRINGS[lang];
+    const qr = (0, vietqr_ts_1.vietQr)(a, amount, note);
+    const zalo = (0, zalo_ts_1.isZalo)(navigator.userAgent);
+    const outside = () => (0, dom_ts_1.el)('p', 'small soft', t.outside);
+    const saved = (0, dom_ts_1.el)('div', 'card pad saved');
+    saved.hidden = true;
+    const openSaved = () => {
+        const url = (0, anh_qr_ts_1.qrCard)(qr, { holder: a.holder, account: `${(0, banks_ts_1.bankName)(a.bank)}, ${a.number}`, amount: (0, money_ts_1.formatMoney)(amount), note: `${s.note}: ${note}` });
+        const how = (0, dom_ts_1.el)('p', 'small strong');
+        how.setAttribute('role', 'status');
+        const far = outside();
+        const noSheet = () => {
+            how.textContent = zalo ? t.shotImage : t.holdImage;
+            far.hidden = false;
+        };
+        const img = (0, dom_ts_1.el)('img', 'card-qr');
+        img.src = url;
+        img.alt = s.qrLabel((0, money_ts_1.formatMoney)(amount), a.holder);
+        const steps = (0, dom_ts_1.el)('ol', 'small');
+        for (const x of [t.nextOpen, t.nextScan, t.nextPick, t.checkName(a.holder)])
+            steps.append((0, dom_ts_1.el)('li', '', x));
+        saved.replaceChildren((0, dom_ts_1.el)('h2', '', t.imageTitle), how, img, far, (0, dom_ts_1.el)('b', 'small', t.nextTitle), steps);
+        saved.hidden = false;
+        if ((0, anh_qr_ts_1.shareImage)(url, noSheet)) {
+            how.textContent = zalo ? t.pickSaveZalo : t.pickSave;
+            far.hidden = !(0, zalo_ts_1.isInApp)(navigator.userAgent);
+        }
+        else
+            noSheet();
+        saved.scrollIntoView({ block: 'start' });
+    };
+    const save = (className) => (0, dom_ts_1.button)(className, t.saveImage, openSaved);
+    const help = (0, dom_ts_1.el)('div', 'card pad help');
+    help.hidden = true;
+    const showHelp = (b, back, copied) => {
+        const title = (0, dom_ts_1.el)('h2', '', back ? t.returnTitle(b.name) : t.stuckTitle(b.name));
+        const other = b.links[1];
+        help.replaceChildren(title, (0, dom_ts_1.el)('p', 'small', back ? t.returnText : t.stuckText), (0, dom_ts_1.el)('p', 'small strong', copied ? t.accountCopied : t.accountNotCopied), save('go'), ...(other ? [open(b, other, 'go quiet', t.otherWay(b.name))] : []), copyRows(), ...((0, zalo_ts_1.isInApp)(navigator.userAgent) ? [outside()] : []));
+        help.hidden = false;
+        help.scrollIntoView({ block: 'start' });
+    };
+    const open = (b, link, className, text) => {
+        const x = (0, dom_ts_1.el)('a', className, className === 'row pick' ? (0, dom_ts_1.el)('b', 'grow', text) : text);
+        x.href = (0, ngan_hang_ts_1.bankLink)(link, qr);
+        x.addEventListener('click', () => {
+            help.hidden = true;
+            const copied = (0, dom_ts_1.copyNow)(a.number);
+            waitForApp((back) => showHelp(b, back, copied));
+        });
+        return x;
+    };
+    const banks = (0, dom_ts_1.el)('div', 'banks');
+    banks.hidden = true;
+    const group = (g, title, text) => {
+        const card = (0, dom_ts_1.el)('div', 'card');
+        for (const b of ngan_hang_ts_1.BANK_APPS)
+            if (b.group === g)
+                card.append(open(b, b.links[0], 'row pick', b.name));
+        return [(0, dom_ts_1.el)('h3', 'label', title), (0, dom_ts_1.el)('p', 'small soft', text), g === 'image' && save('go quiet'), card];
+    };
+    const showBanks = () => {
+        banks.hidden = !banks.hidden;
+        if (banks.hidden)
+            return;
+        banks.replaceChildren((0, dom_ts_1.el)('div', '', (0, dom_ts_1.el)('h2', '', t.chooseBank), (0, dom_ts_1.el)('p', 'small', t.copiesFirst)));
+        for (const x of [...group('auto', t.bankAuto, t.bankAutoText), ...group('image', t.bankImage, t.bankImageText), ...group('other', t.bankOther, t.bankOtherText)])
+            if (x)
+                banks.append(x);
+        banks.scrollIntoView({ block: 'start' });
+    };
+    return [(0, dom_ts_1.el)('div', 'two', (0, dom_ts_1.button)('go', t.transfer, showBanks), save('go quiet')), saved, help, banks];
+}
+let stopWaiting = () => { };
+exports.stopWaiting = stopWaiting;
+function waitForApp(tell) {
+    (0, exports.stopWaiting)();
+    let left = false;
+    const seen = () => {
+        if (document.visibilityState === 'hidden')
+            left = true;
+        else if (left) {
+            (0, exports.stopWaiting)();
+            tell(true);
+        }
+    };
+    const timer = setTimeout(() => {
+        if (!left && document.visibilityState !== 'hidden')
+            tell(false);
+    }, 2000);
+    document.addEventListener('visibilitychange', seen);
+    exports.stopWaiting = () => {
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', seen);
+        exports.stopWaiting = () => { };
+    };
+}
+},
+"web/src/ngan-hang.ts"(exports){"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.bankLink = exports.BANK_APPS = void 0;
+const applink = (scheme) => `${scheme}://applink?targetPage=QRPay&qrContent=`;
+exports.BANK_APPS = [
+    { name: 'MB Bank', group: 'auto', links: [applink('mbbank')] },
+    { name: 'BIDV', group: 'auto', links: [applink('dl.bidvsmartbanking.vn'), 'bidv.smartbanking.partner://applink?qrContent='] },
+    { name: 'ZaloPay', group: 'auto', links: ['zalopay://launch/f/transfer?bankinfo='] },
+    { name: 'Vietcombank', group: 'image', links: ['vietcombankmobile://'] },
+    { name: 'Shinhan Bank', group: 'image', links: ['shinhanglbvnbank://'] },
+    { name: 'ABBANK', group: 'other', links: [applink('vn.abbank.retail')] },
+    { name: 'ACB ONE', group: 'other', links: [applink('acbone')] },
+    { name: 'Agribank', group: 'other', links: ['agribankmobile://'] },
+    { name: 'BaoViet Bank', group: 'other', links: ['baovietmobile://'] },
+    { name: 'BVBank', group: 'other', links: [applink('bvb.digimi'), 'bvbankdigimi://zalopay?qr_value='] },
+    { name: 'Cake', group: 'other', links: [applink('cake.vn')] },
+    { name: 'CIMB', group: 'other', links: ['cimb://'] },
+    { name: 'Co-opBank', group: 'other', links: ['coopbankmobile://'] },
+    { name: 'Eximbank', group: 'other', links: [applink('eximbankomnimobile')] },
+    { name: 'HDBank', group: 'other', links: [applink('hdbankmobile')] },
+    { name: 'KBank', group: 'other', links: [applink('kbank.kplusvn')] },
+    { name: 'KienlongBank', group: 'other', links: ['kienlongbankmobilebanking://'] },
+    { name: 'LPBank', group: 'other', links: [applink('lv24h')] },
+    { name: 'MBV', group: 'other', links: [applink('mbv')] },
+    { name: 'MoMo', group: 'other', links: ['momo://?action=shareExtension&code='] },
+    { name: 'MSB', group: 'other', links: [applink('msbdigibank'), applink('msbmbank')] },
+    { name: 'Nam A Bank', group: 'other', links: ['nabtransfermoney://'] },
+    { name: 'NCB', group: 'other', links: ['ncbizimobile://'] },
+    { name: 'OCB', group: 'other', links: [applink('newomni-app'), 'newomni-app://com.ocb/qr/decode-qr?qrData='] },
+    { name: 'PGBank', group: 'other', links: [applink('pgbank.partner')] },
+    { name: 'Public Bank', group: 'other', links: ['publicbankmobile://'] },
+    { name: 'PVcomBank', group: 'other', links: [applink('pvcapp')] },
+    { name: 'Sacombank Pay', group: 'other', links: [applink('sacombankpay')] },
+    { name: 'SaigonBank', group: 'other', links: ['saigonbankmobilebanking://'] },
+    { name: 'SCB', group: 'other', links: ['scbmobilebanking://'] },
+    { name: 'SeABank', group: 'other', links: [applink('seamobile')] },
+    { name: 'SHB', group: 'other', links: [applink('saha')] },
+    { name: 'Techcombank', group: 'other', links: [applink('tcb')] },
+    { name: 'Timo', group: 'other', links: [applink('timo')] },
+    { name: 'TPBank', group: 'other', links: [applink('hydro')] },
+    { name: 'VIB', group: 'other', links: [applink('myvib2')] },
+    { name: 'VietABank', group: 'other', links: [applink('zalo.vietaomni')] },
+    { name: 'VietBank', group: 'other', links: [applink('vietbankzalo')] },
+    { name: 'VietinBank', group: 'other', links: ['vietinbankipay://host.qrTransfer?targetPage=QRPay&qrContent=', applink('vietinbankipay')] },
+    { name: 'VPBank NEO', group: 'other', links: [applink('vpbankneo'), 'vpbankneo://applink?targetPage=DLPay&qrContent='] },
+    { name: 'Woori Bank', group: 'other', links: [applink('wvbs')] },
+];
+const bankLink = (link, qr) => (link.endsWith('=') ? link + encodeURIComponent(qr) : link);
+exports.bankLink = bankLink;
+},
 "web/src/zalo.ts"(exports){"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isZalo = void 0;
+exports.isInApp = exports.isZalo = void 0;
 const isZalo = (userAgent) => /zalo/i.test(userAgent !== null && userAgent !== void 0 ? userAgent : '');
 exports.isZalo = isZalo;
+const isInApp = (userAgent) => (0, exports.isZalo)(userAgent) || /\bFBA[NV]\b|messenger/i.test(userAgent !== null && userAgent !== void 0 ? userAgent : '');
+exports.isInApp = isInApp;
 }};const made={};const need=(p)=>{if(!made[p]){made[p]={};all[p](made[p])}return made[p]};need("web/src/main.ts")})()</script>
 </body>
 </html>
